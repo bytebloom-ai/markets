@@ -22,8 +22,8 @@ small{display:block;margin-top:24px;color:#6E7580;font-size:13px}
 <body>
 <main>
   <img src="mark.svg" alt="">
-  <h1 id="t">Opening ByteBloom Markets…</h1>
-  <p id="d">Finding the app's current address.</p>
+  <h1 id="t">ByteBloom Markets</h1>
+  <p id="d">Checking whether the app is online…</p>
   <div id="a"></div>
   <small>ByteBloom Markets · virtual money only</small>
 </main>
@@ -52,11 +52,16 @@ small{display:block;margin-top:24px;color:#6E7580;font-size:13px}
   });
   if (!ok) {
     return retry("The app is offline right now",
-      "The ByteBloom server (on the Mac) is asleep or restarting. When it is back, this link opens it automatically. Try again in a minute.");
+      "The ByteBloom server (on the Mac) is asleep or restarting. Try again in a minute. This link stays the same.");
   }
   var path = /^#\/[A-Za-z0-9/_?=&.-]*$/.test(location.hash) ? location.hash.slice(1) : "/";
-  location.replace(link.url + path);
-  a.innerHTML = '<a class="btn" href="' + link.url + '">Open the app</a>';
+  // No automatic redirect: the page must stay put so it can be added to the Home Screen.
+  // Add ?go to the address to skip this page.
+  if (/[?&]go\b/.test(location.search)) return location.replace(link.url + path);
+  t.textContent = "ByteBloom Markets is online";
+  d.innerHTML = "Tap the button to open the app.<br><br>To keep this page on your iPhone: Share \u2192 Add to Home Screen. " +
+    "This link never changes, even when the app's address does.";
+  a.innerHTML = '<a class="btn" href="' + link.url + path + '">Open the app</a>';
 })();
 </script>
 </body>
