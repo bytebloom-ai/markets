@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ByteBloom Markets</title>
+<meta name="theme-color" content="#0E1013">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#0E1013;color:#ECEEF1;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:24px}
+main{max-width:380px;text-align:center}
+img{width:56px;height:56px;margin-bottom:24px}
+h1{font-size:22px;font-weight:600;margin:0 0 8px;letter-spacing:-.01em}
+p{color:#A3A9B3;margin:0 0 24px}
+a.btn,button{display:inline-flex;align-items:center;height:48px;padding:0 24px;border-radius:10px;border:0;background:#E9A23B;color:#101317;font:600 16px/1 inherit;text-decoration:none;cursor:pointer}
+small{display:block;margin-top:24px;color:#6E7580;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+  <img src="mark.svg" alt="">
+  <h1 id="t">Opening ByteBloom Markets…</h1>
+  <p id="d">Finding the app's current address.</p>
+  <div id="a"></div>
+  <small>ByteBloom Markets · virtual money only</small>
+</main>
+<script>
+// link.json holds the app's current address. It is updated automatically whenever the server's tunnel changes.
+(async function () {
+  var t = document.getElementById("t"), d = document.getElementById("d"), a = document.getElementById("a");
+  function retry(msg, detail) {
+    t.textContent = msg; d.textContent = detail;
+    a.innerHTML = '<button onclick="location.reload()">Try again</button>';
+  }
+  var link;
+  try {
+    link = await (await fetch("link.json?t=" + Date.now(), { cache: "no-store" })).json();
+  } catch (e) {
+    return retry("Can't load the app's address", "Check your internet connection and try again.");
+  }
+  if (!link.url) return retry("The app is offline", "The server is not running right now. Try again later.");
+  // Is the server answering? (an image from the app loads only if it is)
+  var ok = await new Promise(function (res) {
+    var img = new Image(), done = false;
+    var end = function (v) { if (!done) { done = true; res(v); } };
+    img.onload = function () { end(true); }; img.onerror = function () { end(false); };
+    img.src = link.url + "/icons/icon-192.png?t=" + Date.now();
+    setTimeout(function () { end(false); }, 8000);
+  });
+  if (!ok) {
+    return retry("The app is offline right now",
+      "The ByteBloom server (on the Mac) is asleep or restarting. When it is back, this link opens it automatically. Try again in a minute.");
+  }
+  var path = /^#\/[A-Za-z0-9/_?=&.-]*$/.test(location.hash) ? location.hash.slice(1) : "/";
+  location.replace(link.url + path);
+  a.innerHTML = '<a class="btn" href="' + link.url + '">Open the app</a>';
+})();
+</script>
+</body>
+</html>
